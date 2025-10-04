@@ -1,37 +1,30 @@
-const nodemailer = require('nodemailer');
+const nodemailer = require("nodemailer");
 
-// Create a transporter object using SMTP transport
+// ✅ Gmail transporter (best for Vercel)
 const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
-  port: process.env.EMAIL_PORT,
-  secure: process.env.EMAIL_SECURE === 'true',
+  service: "gmail",
   auth: {
     user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
+    pass: process.env.EMAIL_PASS,
   },
-  tls: {
-    rejectUnauthorized: false
-  }
 });
 
-// Function to send email
+// ✅ Send email function
 const sendEmail = async (options) => {
   try {
-    // Create mail options
     const mailOptions = {
       from: `"${process.env.EMAIL_FROM_NAME}" <${process.env.EMAIL_FROM}>`,
       to: options.email,
       subject: options.subject,
-      html: options.html
+      html: options.html,
     };
 
-    // Send email
     const info = await transporter.sendMail(mailOptions);
-    console.log('Email sent: %s', info.messageId);
+    console.log("✅ Email sent:", info.response);
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error('Error sending email:', error);
-    throw new Error('Failed to send email');
+    console.error("❌ Error sending email:", error);
+    throw new Error("Failed to send email");
   }
 };
 

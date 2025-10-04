@@ -29,7 +29,7 @@ const register = async (req, res) => {
     // Generate a confirmation token
     const token = jwt.sign(
       { email },
-      process.env.JWT_SECRET || 'your-secret-key',
+      process.env.JWT_SECRET || 'muhammadnaveedsaleem223739',
       { expiresIn: '24h' }
     );
     
@@ -69,7 +69,7 @@ const confirmUserEmail = async (req, res) => {
     // Verify token
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'your-secret-key'
+      process.env.JWT_SECRET || 'muhammadnaveedsaleem223739'
     );
     
     // Confirm user
