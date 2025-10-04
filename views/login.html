@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email System - Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .auth-container {
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .auth-tabs {
+      display: flex;
+      margin-bottom: 20px;
+    }
+    
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      cursor: pointer;
+      background-color: #f4f4f4;
+      border: none;
+    }
+    
+    .auth-tab.active {
+      background-color: #007bff;
+      color: #fff;
+    }
+    
+    .auth-form {
+      display: none;
+    }
+    
+    .auth-form.active {
+      display: block;
+    }
+    
+    .forgot-password {
+      text-align: right;
+      margin-top: 10px;
+    }
+    
+    .forgot-password a {
+      color: #007bff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    
+    .forgot-password a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <h1>Email System</h1>
+    
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-form="login-form">Login</button>
+      <button class="auth-tab" data-form="register-form">Register</button>
+    </div>
+    
+    <form id="login-form" class="auth-form active">
+      <div class="form-group">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" required>
+      </div>
+      <div class="forgot-password">
+        <a href="#" id="forgot-password-link">Forgot Password?</a>
+      </div>
+      <button type="submit" class="btn">Login</button>
+    </form>
+    
+    <form id="register-form" class="auth-form">
+      <div class="form-group">
+        <label for="register-name">Name</label>
+        <input type="text" id="register-name" name="name" required>
+      </div>
+      <div class="form-group">
+        <label for="register-email">Email</label>
+        <input type="email" id="register-email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="register-password">Password</label>
+        <input type="password" id="register-password" name="password" required>
+      </div>
+      <button type="submit" class="btn">Register</button>
+    </form>
+    
+    <div id="forgot-password-form" class="auth-form">
+      <div class="form-group">
+        <label for="forgot-email">Email</label>
+        <input type="email" id="forgot-email" name="email" required>
+      </div>
+      <button type="submit" class="btn" id="request-reset-btn">Request Password Reset</button>
+      <button type="button" class="btn" id="back-to-login" style="background-color: #6c757d; margin-top: 10px;">Back to Login</button>
+    </div>
+    
+    <div id="reset-password-form" class="auth-form">
+      <div class="form-group">
+        <label for="reset-email">Email</label>
+        <input type="email" id="reset-email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="reset-otp">OTP</label>
+        <input type="text" id="reset-otp" name="otp" required>
+      </div>
+      <div class="form-group">
+        <label for="reset-new-password">New Password</label>
+        <input type="password" id="reset-new-password" name="newPassword" required>
+      </div>
+      <button type="submit" class="btn" id="reset-password-btn">Reset Password</button>
+      <button type="button" class="btn" id="back-to-login-from-reset" style="background-color: #6c757d; margin-top: 10px;">Back to Login</button>
+    </div>
+    
+    <div class="result" id="auth-result"></div>
+  </div>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Tab switching
+      const authTabs = document.querySelectorAll('.auth-tab');
+      const authForms = document.querySelectorAll('.auth-form');
+      
+      authTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active class from all tabs and forms
+          authTabs.forEach(t => t.classList.remove('active'));
+          authForms.forEach(f => f.classList.remove('active'));
+          
+          // Add active class to current tab and corresponding form
+          tab.classList.add('active');
+          document.getElementById(tab.dataset.form).classList.add('active');
+          
+          // Hide result
+          document.getElementById('auth-result').style.display = 'none';
+        });
+      });
+      
+      // Forgot password link
+      document.getElementById('forgot-password-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        authForms.forEach(f => f.classList.remove('active'));
+        document.getElementById('forgot-password-form').classList.add('active');
+        authTabs.forEach(t => t.classList.remove('active'));
+      });
+      
+      // Back to login buttons
+      document.getElementById('back-to-login').addEventListener('click', () => {
+        authForms.forEach(f => f.classList.remove('active'));
+        document.getElementById('login-form').classList.add('active');
+        authTabs[0].classList.add('active');
+        authTabs[1].classList.remove('active');
+      });
+      
+      document.getElementById('back-to-login-from-reset').addEventListener('click', () => {
+        authForms.forEach(f => f.classList.remove('active'));
+        document.getElementById('login-form').classList.add('active');
+        authTabs[0].classList.add('active');
+        authTabs[1].classList.remove('active');
+      });
+      
+      // Helper function to display result
+      const displayResult = (success, message) => {
+        const resultDiv = document.getElementById('auth-result');
+        resultDiv.textContent = message;
+        resultDiv.className = 'result ' + (success ? 'success' : 'error');
+        resultDiv.style.display = 'block';
+      };
+      
+      // Login form submission
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        try {
+          const email = document.getElementById('login-email').value;
+          const password = document.getElementById('login-password').value;
+          
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+            // Store token and user info in localStorage
+            localStorage.setItem('token', result.token);
+            localStorage.setItem('user', JSON.stringify(result.user));
+            
+            // Redirect to dashboard
+            window.location.href = '/dashboard';
+          } else {
+            displayResult(false, result.message);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          displayResult(false, 'An error occurred while processing your request');
+        }
+      });
+      
+      // Register form submission
+      document.getElementById('register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        try {
+          const name = document.getElementById('register-name').value;
+          const email = document.getElementById('register-email').value;
+          const password = document.getElementById('register-password').value;
+          
+          const response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, email, password })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+            displayResult(true, result.message);
+            document.getElementById('register-form').reset();
+            
+            // Switch to login tab after successful registration
+            setTimeout(() => {
+              authTabs[0].click();
+            }, 3000);
+          } else {
+            displayResult(false, result.message);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          displayResult(false, 'An error occurred while processing your request');
+        }
+      });
+      
+      // Request password reset
+      document.getElementById('request-reset-btn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        
+        try {
+          const email = document.getElementById('forgot-email').value;
+          
+          const response = await fetch('/api/auth/request-password-reset', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+            displayResult(true, result.message);
+            document.getElementById('forgot-password-form').reset();
+            
+            // Switch to reset password form
+            setTimeout(() => {
+              authForms.forEach(f => f.classList.remove('active'));
+              document.getElementById('reset-password-form').classList.add('active');
+              document.getElementById('reset-email').value = email;
+            }, 2000);
+          } else {
+            displayResult(false, result.message);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          displayResult(false, 'An error occurred while processing your request');
+        }
+      });
+      
+      // Reset password
+      document.getElementById('reset-password-btn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        
+        try {
+          const email = document.getElementById('reset-email').value;
+          const otp = document.getElementById('reset-otp').value;
+          const newPassword = document.getElementById('reset-new-password').value;
+          
+          const response = await fetch('/api/auth/reset-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, otp, newPassword })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+            displayResult(true, result.message);
+            document.getElementById('reset-password-form').reset();
+            
+            // Switch to login form
+            setTimeout(() => {
+              authForms.forEach(f => f.classList.remove('active'));
+              document.getElementById('login-form').classList.add('active');
+              authTabs[0].classList.add('active');
+            }, 2000);
+          } else {
+            displayResult(false, result.message);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          displayResult(false, 'An error occurred while processing your request');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

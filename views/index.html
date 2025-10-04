@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Email Sending System</h1>
+    
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="confirmation">Confirmation Email</button>
+      <button class="tab-btn" data-tab="welcome">Welcome Email</button>
+      <button class="tab-btn" data-tab="reset">Password Reset</button>
+      <button class="tab-btn" data-tab="verify">Verify OTP</button>
+    </div>
+    
+    <div class="tab-content">
+      <!-- Confirmation Email Form -->
+      <div class="tab-pane active" id="confirmation">
+        <h2>Send Confirmation Email</h2>
+        <form id="confirmationForm">
+          <div class="form-group">
+            <label for="confirmName">Name</label>
+            <input type="text" id="confirmName" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="confirmEmail">Email</label>
+            <input type="email" id="confirmEmail" name="email" required>
+          </div>
+          <button type="submit" class="btn">Send Confirmation Email</button>
+        </form>
+      </div>
+      
+      <!-- Welcome Email Form -->
+      <div class="tab-pane" id="welcome">
+        <h2>Send Welcome Email</h2>
+        <form id="welcomeForm">
+          <div class="form-group">
+            <label for="welcomeName">Name</label>
+            <input type="text" id="welcomeName" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="welcomeEmail">Email</label>
+            <input type="email" id="welcomeEmail" name="email" required>
+          </div>
+          <button type="submit" class="btn">Send Welcome Email</button>
+        </form>
+      </div>
+      
+      <!-- Password Reset Form -->
+      <div class="tab-pane" id="reset">
+        <h2>Send Password Reset Email</h2>
+        <form id="resetForm">
+          <div class="form-group">
+            <label for="resetName">Name</label>
+            <input type="text" id="resetName" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="resetEmail">Email</label>
+            <input type="email" id="resetEmail" name="email" required>
+          </div>
+          <button type="submit" class="btn">Send Password Reset Email</button>
+        </form>
+      </div>
+      
+      <!-- Verify OTP Form -->
+      <div class="tab-pane" id="verify">
+        <h2>Verify OTP</h2>
+        <form id="verifyForm">
+          <div class="form-group">
+            <label for="verifyEmail">Email</label>
+            <input type="email" id="verifyEmail" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="verifyOTP">OTP</label>
+            <input type="text" id="verifyOTP" name="otp" required>
+          </div>
+          <button type="submit" class="btn">Verify OTP</button>
+        </form>
+      </div>
+    </div>
+    
+    <div class="result" id="result"></div>
+  </div>
+  
+  <script src="/js/script.js"></script>
+</body>
+</html>

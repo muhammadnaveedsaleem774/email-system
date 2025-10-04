@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email System - Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #007bff;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    
+    .logout-btn {
+      background-color: #dc3545;
+    }
+    
+    .dashboard-content {
+      background-color: #f9f9f9;
+      padding: 20px;
+      border-radius: 5px;
+      min-height: 300px;
+    }
+    
+    .welcome-message {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .feature-list {
+      list-style-type: none;
+      padding: 0;
+    }
+    
+    .feature-item {
+      padding: 15px;
+      margin-bottom: 10px;
+      background-color: #fff;
+      border-left: 4px solid #007bff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="dashboard-header">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar"></div>
+        <div>
+          <h3 id="user-name">Loading...</h3>
+          <p id="user-email">Loading...</p>
+        </div>
+      </div>
+      <button class="btn logout-btn" id="logout-btn">Logout</button>
+    </div>
+    
+    <div class="dashboard-content">
+      <div class="welcome-message" id="welcome-message">Welcome!</div>
+      
+      <h2>Example Application Features</h2>
+      <ul class="feature-list">
+        <li class="feature-item">User profile management</li>
+        <li class="feature-item">Secure messaging system</li>
+        <li class="feature-item">File sharing and collaboration</li>
+        <li class="feature-item">Analytics and reporting</li>
+        <li class="feature-item">Customizable notifications</li>
+      </ul>
+    </div>
+    
+    <div class="result" id="dashboard-result"></div>
+  </div>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if user is logged in
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      
+      if (!token || !user) {
+        // Redirect to login page if not logged in
+        window.location.href = '/';
+        return;
+      }
+      
+      // Display user information
+      document.getElementById('user-name').textContent = user.name || 'User';
+      document.getElementById('user-email').textContent = user.email || '';
+      document.getElementById('welcome-message').textContent = `Welcome, ${user.name || 'User'}!`;
+      
+      // Set user avatar with initials
+      if (user.name) {
+        const initials = user.name.split(' ')
+          .map(name => name[0])
+          .join('')
+          .toUpperCase();
+        document.getElementById('user-avatar').textContent = initials;
+      }
+      
+      // Helper function to display result
+      const displayResult = (success, message) => {
+        const resultDiv = document.getElementById('dashboard-result');
+        resultDiv.textContent = message;
+        resultDiv.className = 'result ' + (success ? 'success' : 'error');
+        resultDiv.style.display = 'block';
+        
+        // Hide result after 3 seconds
+        setTimeout(() => {
+          resultDiv.style.display = 'none';
+        }, 3000);
+      };
+      
+      // Logout button
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        try {
+          // Send logout request to server
+          const response = await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ email: user.email })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+            // Clear local storage
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            
+            // Show success message
+            displayResult(true, result.message);
+            
+            // Redirect to login page after a short delay
+            setTimeout(() => {
+              window.location.href = '/';
+            }, 2000);
+          } else {
+            displayResult(false, result.message);
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          displayResult(false, 'An error occurred while logging out');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
